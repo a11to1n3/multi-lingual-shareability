@@ -1,0 +1,11 @@
+# Cross-linguistic Topological Invariance Experiment
+datasets>=2.0
+transformers>=4.0
+torch>=2.0
+numpy>=1.24
+scikit-learn>=1.0
+ripser>=0.6
+persim>=0.3
+pandas>=1.5
+scipy>=1.10
+tqdm>=4.0

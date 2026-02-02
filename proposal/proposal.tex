@@ -1,0 +1,101 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=0.9in}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{caption}
+
+% Colors
+\definecolor{accent}{RGB}{76,114,176}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent}
+
+% Compact title
+\usepackage{titling}
+\setlength{\droptitle}{-2.5em}
+\pretitle{\begin{center}\Large\bfseries}
+\posttitle{\end{center}\vspace{-0.8em}}
+\preauthor{\begin{center}\normalsize}
+\postauthor{\end{center}\vspace{-1em}}
+\predate{\begin{center}\small}
+\postdate{\end{center}}
+
+% Compact sections
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{1.5ex plus 0.5ex minus 0.2ex}{1ex plus 0.2ex}
+
+\title{Topological Signatures for Cross-Linguistic Evaluation of Language Models}
+\author{Anh-Duy Pham}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\section{Motivation}
+
+Language model evaluations remain dominated by high-resource languages, leaving typologically diverse and low-resource languages systematically underrepresented. Standard accuracy-based metrics---such as minimal pair comparisons---reveal \emph{whether} a model handles a grammatical phenomenon but not \emph{how} it internally represents that knowledge. This limitation prevents meaningful cross-linguistic comparison: we cannot determine whether a multilingual model has learned a unified representation of subject-verb agreement or developed separate, language-specific heuristics.
+
+The original MultiBLiMP evaluation computes accuracy: the fraction of pairs where the model assigns lower perplexity to the grammatical sentence. While effective, this metric has limitations. First, it is purely behavioral---a model scoring 80\% on English number agreement and 80\% on Finnish number agreement may use entirely different internal strategies. Second, it requires curated minimal pairs for each language, limiting scalability. Third, it provides no insight into \emph{where} in the model grammatical knowledge resides.
+
+This proposal addresses a fundamental question: \textbf{Do language models develop invariant internal representations for the same grammatical phenomenon across languages?} If so, we can leverage this invariance to build evaluation metrics that complement accuracy with representational analysis and transfer more readily to low-resource languages.
+
+\section{Approach}
+
+We propose applying \textbf{topological data analysis (TDA)} to LM hidden-state manifolds. For minimal pairs from MultiBLiMP across typologically diverse languages, we extract hidden representations and compute persistence diagrams capturing the geometric ``shape'' of these manifolds---specifically, $H_1$ homology measuring loops and connectivity structures. These topological signatures are invariant to rotation and scaling, making them ideal for cross-linguistic comparison.
+
+Our key hypothesis is that if models use shared mechanisms, topological distances should be \emph{smaller across languages for the same phenomenon} than \emph{across different phenomena within a language}. We test this at multiple layers to localize where grammatical structure emerges.
+
+\section{Preliminary Results}
+
+We evaluated Bloom-560m on five languages (English, Turkish, Finnish, Russian, Northern Sami) across two subject-verb agreement phenomena (number, person), computing $H_1$ persistence signatures at each layer.
+
+\begin{table}[h]
+\vspace{-0.5em}
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Layer} & \textbf{Same-phenom cross-lang} & \textbf{Cross-phenom same-lang} & \textbf{$p$-value} \\
+\midrule
+$-1$ (last) & 0.0134 & 0.0090 & 0.856 \\
+\textbf{12 (mid)} & \textbf{0.0054} & \textbf{0.0085} & \textbf{0.058} \\
+6 (early) & 0.0062 & 0.0059 & 0.532 \\
+\bottomrule
+\end{tabular}
+\vspace{-0.3em}
+\caption{Mean persistence image distances. Layer~12 shows near-significant evidence ($p=0.058$, Mann-Whitney $U$) that same-phenomenon representations cluster across languages.}
+\label{tab:results}
+\vspace{-0.5em}
+\end{table}
+
+\begin{figure}[h]
+\vspace{-0.5em}
+\centering
+\includegraphics[width=\textwidth]{layer12_focus.png}
+\vspace{-1.5em}
+\caption{\textbf{Layer 12 topological signatures.} \emph{Top:} $H_1$ persistence diagrams show languages clustering for the same phenomenon. \emph{Bottom-right:} Pairwise distances; hatched cells mark same-phenomenon cross-language pairs, which exhibit lower distances than cross-phenomenon pairs within languages.}
+\label{fig:layer12}
+\vspace{-0.5em}
+\end{figure}
+
+At layer~12, cross-language distances for the same phenomenon are 37\% smaller than cross-phenomenon distances within a language. This suggests multilingual models encode grammatical structure in geometry-invariant forms that emerge in middle layers before being transformed for prediction.
+
+Why is this a sign of good learning? Invariance indicates the model has learned \emph{abstract, transferable patterns} rather than memorizing language-specific surface forms. A model that uses the same geometric structure for number agreement across English, Turkish, and Finnish is generalizing---it recognizes the underlying grammatical principle rather than relying on language-specific heuristics. This efficiency matters for low-resource languages: models with shared mechanisms can transfer knowledge from high-resource languages, while models that learn separate strategies per language will struggle when training data is scarce.
+
+This can be operationalized as a \textbf{transfer score}: for each phenomenon, compute the mean topological distance across all language pairs. Lower scores indicate better cross-linguistic generalization. Unlike accuracy, which measures behavioral correctness, the transfer score quantifies \emph{how} the model represents knowledge---distinguishing models that use shared mechanisms from those that learn language-specific heuristics. Two models with identical accuracy may differ substantially in transfer score, revealing which generalizes better to unseen languages.
+
+\section{Expected Contributions}
+
+This work extends MultiBLiMP from a behavioral benchmark to a representational one. Where accuracy tells us ``Model~A scores 75\% on Sami agreement,'' topological analysis provides a \textbf{transfer score} quantifying how similar Model~A's Sami representations are to its Finnish representations for the same phenomenon---evidence of transfer rather than independent learning. This enables richer model comparison: two models with identical accuracy may differ substantially in transfer score, revealing which generalizes better to unseen languages. The framework also localizes grammatical processing to specific layers, complementing behavioral evaluation with mechanistic insight. Critically, the transfer score requires no language-specific minimal pairs beyond those already in MultiBLiMP, making it immediately applicable to any language in the benchmark.
+
+\vspace{0.3em}
+\noindent\textbf{References:} Arnett et al.\ (2024), MultiBLiMP, \emph{NAACL}; Carlsson (2009), Topology and Data, \emph{Bull.\ AMS}.
+
+\end{document}

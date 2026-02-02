@@ -1,0 +1,29 @@
+# General ignores
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.idea/
+.vscode/
+
+# Data and Logs
+*.log
+hf_cache/
+ud/
+multiblimp/hf_cache/
+multiblimp/ud/
+
+# Results and Artifacts
+results/
+topology_experiment/results/
+multiblimp/results*/
+*.pkl
+*.csv
+*.pt
+*.pth
+
+# Binaries and Large Executables
+proposal/tectonic
+tectonic
+*.exe
+*.bin
